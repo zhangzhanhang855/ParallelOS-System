@@ -111,6 +111,15 @@ body {
     isolation: isolate;
 }
 
+/* 桌面及首次设置、登录界面的全屏挂载容器 */
+#desktop-root {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
 /* 文本输入 */
 
 input,

@@ -610,28 +610,28 @@
 
         async initializeKernel() {
 
-            const kernel = window.ParallelOS.Kernel;
-
-            if (
-                kernel &&
-                typeof kernel.init === "function"
-            ) {
-
-                await kernel.init();
-
-                this.log(
-                    "Kernel initialized.",
-                    "success"
-                );
-
-            } else {
-
-                this.log(
-                    "Kernel not installed. Running boot preview.",
-                    "warning"
-                );
-
+            const container = document.getElementById("desktop-root");
+            if (!container) {
+                throw new Error("DESKTOP_CONTAINER_NOT_FOUND");
             }
+
+            this.log("正在加载 ParallelOS 系统模块...");
+
+            const { bootstrapParallelOS } = await import(
+                "../system/parallelOSBootstrap.js"
+            );
+
+            // 完整启动内核、文件系统、账户服务及桌面环境。
+            // 保持桌面隐藏，直到引导动画结束，避免提前显示登录界面。
+            await bootstrapParallelOS({
+                container,
+                version: this.config.system.version,
+                build: this.config.system.build,
+                debug: Boolean(this.config.boot.enableDebug),
+                requireAuth: true
+            });
+
+            this.log("ParallelOS 系统服务及桌面初始化完成。", "success");
 
         }
 
@@ -781,29 +781,16 @@
 
         async finish() {
 
-            this.runtime.initialized = true;
+            if (this.failed) return;
 
-            this.runtime.status = "ready";
+            const container = document.getElementById("desktop-root");
 
-            // 后续桌面系统接口
-
-            const desktop =
-                window.ParallelOS.Desktop;
-
-            if (
-                desktop &&
-                typeof desktop.start === "function"
-            ) {
-
-                await desktop.start();
-
-            } else {
-
-                this.showWelcomeScreen();
-
+            if (!container || !container.firstElementChild) {
+                throw new Error("DESKTOP_MOUNT_FAILED: 桌面环境未正确挂载");
             }
 
-            if (this.failed) return;
+            this.welcomeScreen.hidden = true;
+            this.errorScreen.hidden = true;
 
             this.screen.classList.add(
                 "boot-finished"
@@ -818,8 +805,13 @@
             if (this.failed) return;
 
             this.screen.hidden = true;
+            container.hidden = false;
 
+            this.runtime.initialized = true;
+            this.runtime.status = "ready";
             this.running = false;
+
+            this.log("已进入 ParallelOS 系统环境。", "success");
 
             // 广播引导完成事件
 

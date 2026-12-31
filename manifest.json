@@ -1,0 +1,19 @@
+{
+  "name": "ParallelOS",
+  "short_name": "ParallelOS",
+  "description": "Browser-based operating system built with HTML, CSS, and ES6+ JavaScript.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#090d16",
+  "theme_color": "#090d16",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23090d16'/%3E%3Crect x='24' y='24' width='144' height='144' rx='32' fill='%230284c7' fill-opacity='0.28' stroke='%2338bdf8' stroke-width='6'/%3E%3Ctext x='96' y='124' text-anchor='middle' font-size='84' font-family='system-ui,sans-serif' font-weight='700' fill='%23f8fafc'%3EP%3C/text%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

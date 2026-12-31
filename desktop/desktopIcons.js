@@ -72,22 +72,22 @@ export class DesktopIcons {
                 <span class="pos-desk-icon-label">${this._escape(item.title)}</span>
             `;
 
-            btn.addEventListener('click', (e) => {
+            btn.addEventListener('click', async (e) => {
                 e.stopPropagation();
-                this._selectedId = item.id;
-                this.render();
-            });
-
-            btn.addEventListener('dblclick', async (e) => {
-                e.stopPropagation();
-                await item.onOpen(this.kernel);
+                // Ignore additional clicks in a double-click, but allow keyboard activation (detail === 0).
+                if (e.detail > 1 || e.target.closest('.pos-desk-rename-input')) return;
+                this._selectIcon(item.id);
+                try {
+                    await item.onOpen(this.kernel);
+                } catch (error) {
+                    console.error('[ParallelOS Desktop] Failed to open icon:', item.id, error);
+                }
             });
 
             btn.addEventListener('contextmenu', (e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                this._selectedId = item.id;
-                this.render();
+                this._selectIcon(item.id);
                 this.menu.show(e.clientX, e.clientY, [
                     { label: 'Open', action: () => item.onOpen(this.kernel) },
                     {
@@ -104,6 +104,16 @@ export class DesktopIcons {
             });
 
             iconsLayer.appendChild(btn);
+        }
+    }
+
+    /** @private */
+    _selectIcon(id) {
+        this._selectedId = id;
+        const { iconsLayer } = this.desktop.getWorkspaceElements();
+        if (!iconsLayer) return;
+        for (const tile of iconsLayer.querySelectorAll('.pos-desk-icon')) {
+            tile.classList.toggle('selected', tile.dataset.iconId === id);
         }
     }
 
@@ -142,8 +152,7 @@ export class DesktopIcons {
         if (!iconsLayer) return;
 
         iconsLayer.addEventListener('click', () => {
-            this._selectedId = null;
-            this.render();
+            this._selectIcon(null);
         });
 
         iconsLayer.addEventListener('contextmenu', (e) => {

@@ -1,0 +1,557 @@
+/* ================================
+   ParallelOS 开机引导界面
+   ================================ */
+
+#boot-screen {
+    position: absolute;
+    inset: 0;
+
+    z-index: 10000;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    background:
+        radial-gradient(
+            ellipse at 50% 40%,
+            #111a35 0%,
+            #080d1c 45%,
+            #050810 100%
+        );
+
+    transition:
+        opacity 0.7s ease,
+        transform 0.7s ease;
+}
+
+/* 背景光晕 */
+
+.boot-glow {
+    position: absolute;
+
+    width: min(650px, 95vw);
+    aspect-ratio: 1;
+
+    border-radius: 50%;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(70, 110, 255, 0.14),
+            rgba(118, 70, 255, 0.05),
+            transparent 70%
+        );
+
+    filter: blur(35px);
+
+    animation: glowPulse 5s ease-in-out infinite;
+
+    pointer-events: none;
+}
+
+/* 开机主体 */
+
+.boot-content {
+    position: relative;
+    z-index: 1;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    text-align: center;
+
+    width: min(90vw, 450px);
+}
+
+/* Logo */
+
+.logo-wrapper {
+    width: 112px;
+    height: 112px;
+
+    margin-bottom: 22px;
+
+    animation: logoAppear 1.1s
+        cubic-bezier(0.2, 0.8, 0.2, 1)
+        both;
+}
+
+.parallel-logo {
+    width: 100%;
+    height: 100%;
+
+    overflow: visible;
+
+    filter:
+        drop-shadow(
+            0 0 24px rgba(82, 139, 255, 0.35)
+        );
+}
+
+.logo-left {
+    animation: leftTrack 0.9s ease-out both;
+}
+
+.logo-right {
+    animation: rightTrack 0.9s ease-out both;
+}
+
+/* 系统名称 */
+
+.system-name {
+    font-size: clamp(36px, 7vw, 52px);
+
+    font-weight: 600;
+
+    letter-spacing: -2px;
+
+    color: #ffffff;
+
+    animation: textAppear 0.8s 0.35s both;
+}
+
+.system-name span {
+    font-weight: 300;
+    color: #9dbbff;
+}
+
+/* 标语 */
+
+.system-slogan {
+    margin-top: 10px;
+
+    font-size: 12px;
+    font-weight: 400;
+
+    letter-spacing: 4px;
+    text-transform: uppercase;
+
+    color: rgba(255, 255, 255, 0.45);
+
+    animation: textAppear 0.8s 0.6s both;
+}
+
+/* 加载区域 */
+
+.loading-area {
+    width: min(280px, 75vw);
+
+    margin-top: 68px;
+
+    animation: textAppear 0.8s 0.8s both;
+}
+
+.progress-track {
+    position: relative;
+
+    height: 4px;
+
+    overflow: hidden;
+
+    background: rgba(255, 255, 255, 0.09);
+
+    border-radius: 20px;
+}
+
+#progress-bar {
+    position: relative;
+
+    width: 0%;
+    height: 100%;
+
+    border-radius: 20px;
+
+    background: linear-gradient(
+        90deg,
+        #528bff,
+        #75eaff,
+        #a176ff
+    );
+
+    box-shadow:
+        0 0 15px rgba(82, 139, 255, 0.7);
+
+    transition: width 0.35s ease;
+}
+
+/* 进度条流光 */
+
+#progress-bar::after {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.65),
+        transparent
+    );
+
+    animation: progressShine 1.8s linear infinite;
+}
+
+/* 加载文本 */
+
+.loading-info {
+    display: flex;
+    justify-content: space-between;
+
+    gap: 12px;
+
+    margin-top: 14px;
+
+    font-size: 12px;
+
+    color: rgba(255, 255, 255, 0.55);
+}
+
+#boot-percent {
+    font-variant-numeric: tabular-nums;
+}
+
+/* 页脚 */
+
+.boot-footer {
+    position: absolute;
+
+    left: 0;
+    bottom: 28px;
+
+    width: 100%;
+
+    display: flex;
+    justify-content: space-between;
+
+    padding: 0 36px;
+
+    font-size: 12px;
+
+    color: rgba(255, 255, 255, 0.35);
+
+    animation: fadeIn 1s 1s both;
+}
+
+/* 引导日志 */
+
+#boot-log {
+    position: absolute;
+    z-index: 5;
+
+    top: 20px;
+    left: 20px;
+
+    width: min(520px, calc(100% - 40px));
+
+    max-height: 40vh;
+
+    overflow-y: auto;
+
+    padding: 18px;
+
+    background: rgba(0, 0, 0, 0.75);
+
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+
+    backdrop-filter: blur(20px);
+
+    font-family: var(--font-code);
+    font-size: 12px;
+
+    line-height: 1.8;
+
+    color: #b9e7ff;
+
+    user-select: text;
+}
+
+.log-success {
+    color: #60e9ab;
+}
+
+.log-error {
+    color: #ff7587;
+}
+
+.log-warning {
+    color: #ffcf70;
+}
+
+.log-info {
+    color: #b9e7ff;
+}
+
+/* 开机结束 */
+
+#boot-screen.boot-finished {
+    opacity: 0;
+
+    transform: scale(1.05);
+
+    pointer-events: none;
+}
+
+/* 临时启动成功界面 */
+
+#welcome-screen {
+    position: absolute;
+    inset: 0;
+
+    display: grid;
+    place-items: center;
+
+    background:
+        radial-gradient(
+            circle at 20% 25%,
+            #182e61,
+            transparent 48%
+        ),
+        radial-gradient(
+            circle at 80% 80%,
+            #382260,
+            transparent 45%
+        ),
+        #080d1b;
+}
+
+.welcome-card {
+    width: min(420px, 90vw);
+
+    max-height: 90vh;
+    overflow-y: auto;
+
+    padding: 42px 28px;
+
+    text-align: center;
+
+    background: rgba(255, 255, 255, 0.07);
+
+    border: 1px solid rgba(255, 255, 255, 0.12);
+
+    border-radius: 24px;
+
+    backdrop-filter: blur(30px);
+
+    box-shadow: var(--shadow-large);
+
+    animation: scaleIn 0.6s ease both;
+}
+
+.welcome-symbol {
+    margin-bottom: 10px;
+
+    font-size: 65px;
+    font-weight: 800;
+
+    letter-spacing: -8px;
+
+    color: #75caff;
+}
+
+.welcome-card h1 {
+    font-size: 32px;
+    font-weight: 600;
+}
+
+.welcome-card > p {
+    margin-top: 10px;
+
+    color: var(--color-success);
+}
+
+#system-information {
+    margin: 28px 0;
+
+    padding: 16px;
+
+    background: rgba(0, 0, 0, 0.2);
+
+    border-radius: 12px;
+
+    font-size: 13px;
+    line-height: 2;
+
+    color: var(--color-text-secondary);
+
+    text-align: left;
+}
+
+/* 系统错误画面 */
+
+#error-screen {
+    position: absolute;
+    inset: 0;
+
+    z-index: 99999;
+
+    display: grid;
+    place-items: center;
+
+    padding: 30px;
+
+    overflow: auto;
+
+    background: #10295e;
+}
+
+.error-content {
+    width: min(650px, 100%);
+}
+
+.error-icon {
+    margin-bottom: 24px;
+
+    font-size: 100px;
+    font-weight: 200;
+}
+
+.error-content h1 {
+    margin-bottom: 18px;
+
+    font-size: 30px;
+    font-weight: 500;
+}
+
+.error-content p {
+    margin-bottom: 20px;
+
+    line-height: 1.8;
+}
+
+#error-message {
+    margin-bottom: 25px;
+
+    padding: 18px;
+
+    background: rgba(0, 0, 0, 0.2);
+
+    border-radius: 12px;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    font-family: var(--font-code);
+    font-size: 13px;
+}
+
+/* ================================
+   动画定义
+   ================================ */
+
+@keyframes logoAppear {
+
+    from {
+        opacity: 0;
+        transform: scale(0.75);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+}
+
+@keyframes leftTrack {
+
+    from {
+        opacity: 0;
+        transform: translate(-20px, 25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(0, 0);
+    }
+
+}
+
+@keyframes rightTrack {
+
+    from {
+        opacity: 0;
+        transform: translate(20px, -25px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(0, 0);
+    }
+
+}
+
+@keyframes textAppear {
+
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+}
+
+@keyframes glowPulse {
+
+    0%,
+    100% {
+        opacity: 0.6;
+        transform: scale(0.9);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.15);
+    }
+
+}
+
+@keyframes progressShine {
+
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(100%);
+    }
+
+}
+
+/* 移动端适配 */
+
+@media (max-width: 600px) {
+
+    .boot-footer {
+        justify-content: center;
+        padding: 0 12px;
+    }
+
+    .boot-hint {
+        display: none;
+    }
+
+    .logo-wrapper {
+        width: 90px;
+        height: 90px;
+    }
+
+    .system-slogan {
+        font-size: 10px;
+        letter-spacing: 3px;
+    }
+
+    .loading-area {
+        margin-top: 55px;
+    }
+
+}

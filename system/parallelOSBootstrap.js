@@ -124,6 +124,24 @@ export async function bootstrapParallelOS(options = {}) {
         });
     }
 
+    const addPackageDesktopIcon = (appId) => {
+        const app = desktop.listApps().find(a => a.id === appId);
+        if (!app) return;
+        icons.addIcon({
+            id: app.id,
+            title: app.title,
+            icon: app.icon,
+            onOpen: () => app.launch(kernel)
+        });
+    };
+
+    for (const rec of packageManager.listInstalled()) {
+        addPackageDesktopIcon(rec.manifest.id);
+    }
+
+    kernel.eventBus.on('package:installed', ({ id }) => addPackageDesktopIcon(id));
+    kernel.eventBus.on('package:uninstalled', ({ id }) => icons.removeIcon(id));
+
     associations.registerHandler('notepad', (p) => new NotepadApp(kernel, p).openWindow(p));
     associations.registerHandler('image-viewer', (p) => new ImageViewerApp(kernel, p).openWindow(p));
     associations.registerHandler('media-player', () => new MediaPlayerApp(kernel).openWindow());

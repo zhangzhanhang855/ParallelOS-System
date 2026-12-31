@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <meta name="theme-color" content="#080b14">
+
+    <title>ParallelOS</title>
+
+    <link rel="stylesheet" href="styles/global.css">
+    <link rel="stylesheet" href="styles/boot.css">
+
+    <script defer src="system/config.js"></script>
+    <script defer src="boot/boot.js"></script>
+</head>
+
+<body>
+
+    <!-- 系统根容器 -->
+    <main id="os-root">
+
+        <!-- 开机引导界面 -->
+        <section id="boot-screen">
+
+            <!-- 背景光效 -->
+            <div class="boot-glow"></div>
+
+            <!-- 系统主体 -->
+            <div class="boot-content">
+
+                <!-- ParallelOS Logo -->
+                <div class="logo-wrapper">
+
+                    <svg
+                        class="parallel-logo"
+                        viewBox="0 0 120 120"
+                        xmlns="http://www.w3.org/2000/svg"
+                        aria-label="ParallelOS Logo"
+                    >
+
+                        <defs>
+                            <linearGradient
+                                id="logoGradient"
+                                x1="0%"
+                                y1="0%"
+                                x2="100%"
+                                y2="100%"
+                            >
+                                <stop
+                                    offset="0%"
+                                    stop-color="#75eaff"
+                                />
+
+                                <stop
+                                    offset="50%"
+                                    stop-color="#528bff"
+                                />
+
+                                <stop
+                                    offset="100%"
+                                    stop-color="#a176ff"
+                                />
+                            </linearGradient>
+                        </defs>
+
+                        <!-- 两条平行轨道 -->
+                        <path
+                            class="logo-left"
+                            d="M 42 15
+                               H 68
+                               L 38 105
+                               H 12
+                               Z"
+                            fill="url(#logoGradient)"
+                        />
+
+                        <path
+                            class="logo-right"
+                            d="M 82 15
+                               H 108
+                               L 78 105
+                               H 52
+                               Z"
+                            fill="url(#logoGradient)"
+                        />
+
+                    </svg>
+
+                </div>
+
+                <h1 class="system-name">
+                    Parallel<span>OS</span>
+                </h1>
+
+                <p class="system-slogan">
+                    Beyond the Parallel
+                </p>
+
+                <!-- 加载区域 -->
+                <div class="loading-area">
+
+                    <div
+                        class="progress-track"
+                        role="progressbar"
+                        aria-label="开机进度"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                        aria-valuenow="0"
+                    >
+                        <div id="progress-bar"></div>
+                    </div>
+
+                    <div class="loading-info">
+
+                        <span
+                            id="boot-status"
+                            aria-live="polite"
+                        >
+                            正在启动系统...
+                        </span>
+
+                        <span id="boot-percent">
+                            0%
+                        </span>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- 引导日志 -->
+            <div id="boot-log" hidden></div>
+
+            <!-- 底部信息 -->
+            <footer class="boot-footer">
+
+                <span id="boot-version">
+                    ParallelOS
+                </span>
+
+                <span class="boot-hint">
+                    按 F2 查看引导日志
+                </span>
+
+            </footer>
+
+        </section>
+
+        <!-- 后续桌面环境挂载点 -->
+        <section id="desktop-root" hidden></section>
+
+        <!-- 后续窗口系统挂载点 -->
+        <section id="window-root"></section>
+
+        <!-- 后续通知系统挂载点 -->
+        <section id="notification-root"></section>
+
+        <!-- 后续系统弹窗挂载点 -->
+        <section id="dialog-root"></section>
+
+        <!-- 临时引导完成界面 -->
+        <section id="welcome-screen" hidden>
+
+            <div class="welcome-card">
+
+                <div class="welcome-symbol">//</div>
+
+                <h1>ParallelOS</h1>
+
+                <p>系统引导成功</p>
+
+                <div id="system-information"></div>
+
+                <button id="restart-button" type="button">
+                    重新启动
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- 系统错误界面 -->
+        <section id="error-screen" hidden>
+
+            <div class="error-content">
+
+                <div class="error-icon">:(</div>
+
+                <h1>ParallelOS 遇到了问题</h1>
+
+                <p>
+                    系统无法继续启动，请检查错误信息。
+                </p>
+
+                <pre id="error-message"></pre>
+
+                <button id="error-restart" type="button">
+                    重新启动
+                </button>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <noscript>
+        ParallelOS 需要启用 JavaScript 才能运行。
+    </noscript>
+
+</body>
+</html>
